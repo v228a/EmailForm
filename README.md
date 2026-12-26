@@ -83,13 +83,19 @@ curl -X POST http://localhost:3000/api/submit \
 ```
 
 **429 Too Many Requests** — rate limit exceeded (5 per IP per 10 min).
-**502 Bad Gateway** — SMTP rejected the message.
+**502 Bad Gateway** — the SMTP connection or message failed (timeouts and
+refusals included).
 
 ### `GET /health`
 
 ```json
 { "status": "ok" }
 ```
+
+### Deploying
+
+Commit and push; the host redeploys. Both endpoints stay JSON-only (no static
+page): `/` is a 404 by design.
 
 ## Received email format
 
@@ -108,6 +114,38 @@ ada@example.com
 Message:
 Great service!
 ```
+
+## Deploying as a serverless/app host
+
+`server.js` works on any long-running Node host, and on most serverless
+platforms it is started as a normal process (the module-level `app.listen`
+runs under `require.main === module`). The project needs no build step and
+no files outside the repo, so it should deploy as-is.
+
+Configuration: `.env` is git-ignored and only used for local runs. On a
+hosted platform, set the variables from the [Configuring `.env`](#configuring-env)
+table in the platform's environment/secret settings instead — do not commit
+`.env`.
+
+### SMTP egress
+
+If a submission returns `502 Bad Gateway` or hangs and the console log shows
+`connect ... ECONNREFUSED` / `ETIMEDOUT` / `EAI_AGAIN`, the host is not able
+to reach the SMTP server on its network. Check:
+
+- `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE` are set correctly (587 STARTTLS
+  vs 465 implicit TLS; some hosts block 25 and sometimes 587).
+- The platform allows outbound SMTP (often blocked by default). If so, use a
+  provider whose SMTP is permitted from the host, or relay through an
+  HTTP API instead of SMTP.
+- DNS resolution for the host works from the platform (some sandboxes
+  allow only allow-listed destinations).
+
+### Timeouts
+
+`src/mailer.js` sets `connectionTimeout`/`greetingTimeout`/`socketTimeout`
+(10s/10s/15s) so a blocked SMTP connection fails with a fast `502` instead
+of holding the request open until the platform's own timeout.
 
 ## Production notes
 

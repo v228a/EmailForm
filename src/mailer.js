@@ -15,6 +15,10 @@ function createTransporter() {
       user: SMTP_USER,
       pass: SMTP_PASS,
     },
+    // Fail fast on hosts that block outbound SMTP instead of hanging the request.
+    connectionTimeout: 10000,
+    greetingTimeout: 10000,
+    socketTimeout: 15000,
   });
 
   return transporter;
