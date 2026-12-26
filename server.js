@@ -1,5 +1,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
+// Load .env before any module reads process.env (dotenv doesn't override existing vars).
+require('dotenv').config();
 const express = require('express');
 const { createTransporter, sendEmail } = require('./src/mailer');
 
