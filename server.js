@@ -1,5 +1,4 @@
 const fs = require('node:fs');
-const path = require('node:path');
 // Load .env before any module reads process.env (dotenv doesn't override existing vars).
 require('dotenv').config();
 const express = require('express');
@@ -101,9 +100,7 @@ function rateLimit(req, res, next) {
 const app = express();
 app.use(express.json({ limit: '100kb' }));
 
-// Serve the demo form.
-app.use(express.static(path.join(__dirname, 'public')));
-
+// JSON-only API: no static assets, no demo page.
 const transporter = createTransporter();
 
 app.post('/api/submit', rateLimit, (req, res) => {
@@ -145,7 +142,6 @@ if (require.main === module) {
   assertEnv();
   app.listen(PORT, () => {
     console.log(`Email form service listening on http://localhost:${PORT}`);
-    console.log(`Demo form:            http://localhost:${PORT}/`);
     console.log(`Submission endpoint:  POST http://localhost:${PORT}/api/submit`);
   });
 }

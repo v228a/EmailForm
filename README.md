@@ -10,7 +10,6 @@ and forwards it to an inbox via SMTP email (Nodemailer).
 - Input validation (non-empty strings, length caps, email format check) and
   400 responses with per-field error details.
 - Per-IP in-memory rate limiting (5 submissions / 10 min) to slow down abuse.
-- Demo form served at `/` — open it in a browser and try the full flow.
 - Fail-fast boot: the server refuses to start if SMTP config is missing.
 - Central JSON error handler (malformed JSON, unknown API routes, 500s).
 
@@ -21,8 +20,6 @@ EmailForm/
 ├── server.js            # Express app, validation, rate limiting, routes
 ├── src/
 │   └── mailer.js        # Nodemailer transporter + email builder
-├── public/
-│   └── index.html       # Demo form (fetches /api/submit)
 ├── .env.example         # Template for configuration
 └── package.json
 ```
